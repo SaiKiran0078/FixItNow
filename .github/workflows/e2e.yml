@@ -1,0 +1,62 @@
+name: Browser E2E
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create isolated CI environment
+        run: |
+          cat > .env <<'ENVVARS'
+          POSTGRES_PASSWORD=ci-only-postgres-password-not-for-production
+          JWT_SECRET=ci-only-jwt-secret-0123456789abcdef0123456789abcdef
+          APP_ENV=production
+          APP_PORT=8001
+          APP_TIMEZONE=Asia/Kolkata
+          SEED_DEMO=true
+          RATE_LIMIT_MAX=500
+          ADMIN_DASHBOARD_TOKEN=ci-only-admin-token-0123456789abcdef0123456789
+          ADMIN_REVIEW_TOKEN=ci-only-review-token-0123456789abcdef0123456789
+          PLATFORM_COMMISSION_BPS=1000
+          ENVVARS
+      - name: Build and start isolated marketplace stack
+        run: docker compose up -d --build
+      - name: Wait for application health
+        run: |
+          ready=0
+          for attempt in $(seq 1 45); do
+            if curl --fail --silent http://127.0.0.1:8001/api/health; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" = "1"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install frontend and browser test dependencies
+        working-directory: frontend
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Run Chromium browser smoke and authenticated workspace tests
+        working-directory: frontend
+        env:
+          E2E_BASE_URL: http://127.0.0.1:8001
+          E2E_CUSTOMER_EMAIL: customer@demo.test
+          E2E_CUSTOMER_PASSWORD: password123
+          E2E_PROVIDER_EMAIL: ravi@demo.test
+          E2E_PROVIDER_PASSWORD: password123
+          E2E_ADMIN_TOKEN: ci-only-admin-token-0123456789abcdef0123456789
+        run: npm run test:e2e
+      - name: Print app logs on failure
+        if: failure()
+        run: docker compose logs --tail=200 app db
+      - name: Stop isolated stack
+        if: always()
+        run: docker compose down

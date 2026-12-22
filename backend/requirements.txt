@@ -1,0 +1,6 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+PyJWT>=2.8
+# Only needed when DATABASE_URL points at PostgreSQL (SQLite works out of the box):
+psycopg[binary]>=3.2

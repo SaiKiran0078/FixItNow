@@ -1,0 +1,23 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+*.log
+.DS_Store
+.vscode/
+.idea/
+playwright-report/
+test-results/
+package.json.pre-security
+package-lock.json.pre-security
+
+# Local dependency backups
+*.pre-security-backup
