@@ -1011,3 +1011,28 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px color-mix(in srgb,v
 .audit-event:last-child{border-bottom:0}
 @media(max-width:760px){.payout-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-finance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-tabs{top:58px}.admin-tabs button{padding:8px 10px}.operational-page>.page-head{align-items:flex-start}.operational-page>.page-head>.btn{flex:none}}
 @media(max-width:430px){.admin-finance-grid{grid-template-columns:1fr 1fr}.admin-finance-grid b{font-size:1.05rem}.operational-card{padding:14px}.payout-section .inv-table{min-width:650px}}
+
+/* 3.1: keep place suggestions readable inside the scrollable location dialog. */
+.location-search-results{
+  display:grid;flex:0 0 auto;align-self:stretch;width:100%;min-width:0;
+  max-height:min(360px,46dvh);overflow-x:hidden;overflow-y:auto;
+  overscroll-behavior:contain;scrollbar-gutter:stable;position:relative;z-index:5;
+}
+.location-search-results button{
+  display:flex;flex:0 0 auto;align-items:flex-start;width:100%;min-width:0;
+  min-height:52px;white-space:normal;overflow-wrap:anywhere;
+}
+.location-search-results button span{
+  display:block;flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4;
+}
+.location-search-results button strong{
+  display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.35;
+}
+.location-search-results button small{
+  display:block;margin-top:3px;white-space:normal;overflow-wrap:anywhere;line-height:1.4;
+}
+.location-search-status{min-width:0;padding:10px 9px;overflow-wrap:anywhere}
+@media(max-width:760px){
+  .location-search-results{max-height:min(300px,40dvh)}
+  .location-search-results button{min-height:54px;padding:10px 8px}
+}

@@ -83,64 +83,108 @@ def _booking(conn: Conn, customer: int, provider: int, day, hour: int, duration:
 
 
 def seed_demo(conn: Conn, now: Now, log=print) -> int:
+    """Seed demo-only content without clearing or overwriting customer records.
+
+    Demo-owned bookings make a provider seeded; real bookings do not. Missing
+    default availability is repaired, and occupied slots are never reused.
+    """
     ensure_categories(conn)
-    pw = hash_password("password123")  # one hash for every demo account keeps seeding fast
+    pw = hash_password("password123")
     today = now.date
     customers = [_user(conn, pw, n, e, "customer", p) for n, e, p in CUSTOMERS]
+    customer_slots = ",".join("?" for _ in customers)
     created = 0
+    demo_provider_ids: list[int] = []
+
     for i, (name, email, cat, rate, city_key, headline, bio, years) in enumerate(PROVIDERS):
         city, lat, lng = CITY[city_key]
         user_id = _user(conn, pw, name, email, "provider", f"98765{10000 + i * 137}"[-10:])
         profile = conn.one("SELECT id FROM provider_profiles WHERE user_id = ?", (user_id,))
         if not profile:
             category = conn.one("SELECT id FROM categories WHERE slug = ?", (cat,))["id"]
-            nth = sum(1 for p in PROVIDERS[:i] if p[4] == city_key)  # spread providers around the centre so map markers do not overlap
+            nth = sum(1 for p in PROVIDERS[:i] if p[4] == city_key)
             pid = conn.insert(
                 "INSERT INTO provider_profiles (user_id, category_id, headline, bio, hourly_rate_minor, city, lat, lng, service_radius_km, experience_years) VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id",
                 (user_id, category, headline, bio, to_minor(rate), city, lat + (nth - 1) * 0.021 + 0.004, lng + (0.026 if nth % 2 else -0.019), 25, years))
-            days = [1, 2, 3, 4, 5, 6] if cat == "tutor" else [1, 2, 3, 4, 5, 6, 0][: 6 + (i % 2)]
-            for wd in days:
-                conn.execute("INSERT INTO availability (provider_id, weekday, start_hour, end_hour) VALUES (?, ?, ?, ?)",
-                             (pid, wd, 15 if cat == "tutor" else 9, 20 if cat == "tutor" else (14 if wd == 0 else 18)))
             created += 1
         else:
             pid = profile["id"]
-        if conn.one("SELECT 1 AS x FROM bookings WHERE provider_id = ?", (pid,)):
+        demo_provider_ids.append(pid)
+
+        days = [1, 2, 3, 4, 5, 6] if cat == "tutor" else [1, 2, 3, 4, 5, 6, 0][: 6 + (i % 2)]
+        existing_days = {row["weekday"] for row in conn.query(
+            "SELECT weekday FROM availability WHERE provider_id = ?", (pid,))}
+        for wd in days:
+            if wd not in existing_days:
+                conn.execute(
+                    "INSERT INTO availability (provider_id, weekday, start_hour, end_hour) VALUES (?,?,?,?)",
+                    (pid, wd, 15 if cat == "tutor" else 9, 20 if cat == "tutor" else (14 if wd == 0 else 18)))
+
+        already_seeded = conn.one(
+            f"SELECT 1 AS x FROM bookings WHERE provider_id = ? AND customer_id IN ({customer_slots}) LIMIT 1",
+            (pid, *customers))
+        if already_seeded:
             continue
+
         rand = _lcg(1000 + i * 7919)
-        windows = {w["weekday"]: w for w in conn.query("SELECT weekday, start_hour, end_hour FROM availability WHERE provider_id = ?", (pid,))}
-        for j in range(3 + int(rand() * 4)):  # 3-6 completed jobs
+        windows = {w["weekday"]: w for w in conn.query(
+            "SELECT weekday, start_hour, end_hour FROM availability WHERE provider_id = ?", (pid,))}
+        for j in range(3 + int(rand() * 4)):
             day = today - timedelta(days=4 + j * 5 + int(rand() * 3))
             w = windows.get(weekday_of(day)) or next(iter(windows.values()))
-            hour = w["start_hour"] + int(rand() * (w["end_hour"] - w["start_hour"] - 1))
+            candidates = list(range(w["start_hour"], w["end_hour"]))
+            if not candidates:
+                continue
+            offset = int(rand() * len(candidates))
+            candidates = candidates[offset:] + candidates[:offset]
+            hour = next((candidate for candidate in candidates if not conn.one(
+                "SELECT 1 AS x FROM booking_slots WHERE provider_id = ? AND date = ? AND hour = ?",
+                (pid, day, candidate))), None)
+            if hour is None:
+                continue
             customer = customers[(i + j) % len(customers)]
             worked = 1 + int(rand() * 3)
-            bid = _booking(conn, customer, pid, day, hour, 1, to_minor(rate), "completed", f"{12 + j}, Residency Road, {city}", "Please call before arriving" if j % 2 else None, worked)
+            bid = _booking(conn, customer, pid, day, hour, 1, to_minor(rate), "completed",
+                           f"{12 + j}, Residency Road, {city}",
+                           "Please call before arriving" if j % 2 else None, worked)
             roll = rand()
             rating = 5 if roll < 0.65 else 4 if roll < 0.92 else 3
             pool = COMMENTS[rating]
             comment = pool[int(rand() * len(pool))]
             reply = REPLIES[(i + j) % len(REPLIES)] if j % 3 == 0 else None
-            conn.execute("INSERT INTO reviews (booking_id, customer_id, provider_id, rating, comment, reply, replied_at) VALUES (?,?,?,?,?,?,?)",
-                         (bid, customer, pid, rating, comment, reply, (day.isoformat() + " 18:00:00") if reply else None))
-        if i % 4 == 0:  # an upcoming booking for the demo customer on a few providers, so dashboards are not empty
+            conn.execute(
+                "INSERT INTO reviews (booking_id, customer_id, provider_id, rating, comment, reply, replied_at) VALUES (?,?,?,?,?,?,?)",
+                (bid, customer, pid, rating, comment, reply, (day.isoformat() + " 18:00:00") if reply else None))
+
+        if i % 4 == 0:
             day = today + timedelta(days=2 + (i % 3))
             while weekday_of(day) not in windows:
                 day += timedelta(days=1)
             w = windows[weekday_of(day)]
-            status = "confirmed" if i % 8 == 0 else "pending"
-            bid = _booking(conn, customers[0], pid, day, w["start_hour"] + 2, 2 if i % 8 == 0 else 1, to_minor(rate), status, "Flat 4B, MG Road", "Demo booking")
-            conn.execute("INSERT INTO notifications (user_id, kind, title, body, booking_id) VALUES (?, 'booking_requested', 'New booking request', ?, ?)",
-                         (user_id, f"Demo Customer requested {day.isoformat()}.", bid))
-    # first demo customer: a few favourites; the first provider: a day off next week
-    for pid in [r["id"] for r in conn.query("SELECT id FROM provider_profiles ORDER BY id LIMIT 3")]:
+            duration = 2 if i % 8 == 0 else 1
+            hour = next((candidate for candidate in range(w["start_hour"], w["end_hour"] - duration + 1)
+                         if all(not conn.one(
+                             "SELECT 1 AS x FROM booking_slots WHERE provider_id = ? AND date = ? AND hour = ?",
+                             (pid, day, slot))
+                                for slot in range(candidate, candidate + duration))), None)
+            if hour is not None:
+                status = "confirmed" if i % 8 == 0 else "pending"
+                bid = _booking(conn, customers[0], pid, day, hour, duration, to_minor(rate), status,
+                               "Flat 4B, MG Road", "Demo booking")
+                conn.execute(
+                    "INSERT INTO notifications (user_id, kind, title, body, booking_id) VALUES (?, 'booking_requested', 'New booking request', ?, ?)",
+                    (user_id, f"Demo Customer requested {day.isoformat()}.", bid))
+
+    for pid in demo_provider_ids[:3]:
         if not conn.one("SELECT 1 AS x FROM favourites WHERE user_id = ? AND provider_id = ?", (customers[0], pid)):
             conn.execute("INSERT INTO favourites (user_id, provider_id) VALUES (?, ?)", (customers[0], pid))
-    first = conn.one("SELECT id FROM provider_profiles ORDER BY id LIMIT 1")
+
+    first_id = demo_provider_ids[0] if demo_provider_ids else None
     off_day = today + timedelta(days=9)
-    if first and not conn.one("SELECT 1 AS x FROM time_off WHERE provider_id = ? AND date = ?", (first["id"], off_day)) \
-            and not conn.one("SELECT 1 AS x FROM booking_slots WHERE provider_id = ? AND date = ?", (first["id"], off_day)):
-        conn.execute("INSERT INTO time_off (provider_id, date, reason) VALUES (?, ?, ?)", (first["id"], off_day, "Family function"))
+    if first_id and not conn.one("SELECT 1 AS x FROM time_off WHERE provider_id = ? AND date = ?", (first_id, off_day)) \
+            and not conn.one("SELECT 1 AS x FROM booking_slots WHERE provider_id = ? AND date = ?", (first_id, off_day)):
+        conn.execute("INSERT INTO time_off (provider_id, date, reason) VALUES (?, ?, ?)", (first_id, off_day, "Family function"))
+
     log(f"Demo data ready ({created} new providers). Log in with customer@demo.test, ravi@demo.test (plumber) or sonia@demo.test (electrician), password: password123")
     return created
 

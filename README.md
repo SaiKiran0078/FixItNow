@@ -1,141 +1,93 @@
-# FixItNow 3.1 — Operational Completion
+<div align="center">
+  <img src="frontend/public/app-icon.svg" alt="FixItNow logo" width="84" height="84" />
+  <h1>FixItNow</h1>
+  <p><strong>Find. Compare. Book.</strong><br />A home-services marketplace connecting customers with local professionals.</p>
+  <p>
+    <img alt="Release 3.1" src="https://img.shields.io/badge/release-3.1-6558e8?style=for-the-badge" />
+    <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" />
+    <img alt="React 18" src="https://img.shields.io/badge/React-18-149ECA?style=for-the-badge&logo=react&logoColor=white" />
+    <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-API-009688?style=for-the-badge&logo=fastapi&logoColor=white" />
+    <img alt="PostgreSQL 16" src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" />
+  </p>
+</div>
 
-This release adds customer support cases and refund requests, administrative account and booking controls, dispute resolution, refund processing, and an auditable professional payout ledger. See `FIXITNOW-3.1-IMPLEMENTATION-STATUS.md` for implemented workflows and operational limitations.
+<p align="center">
+  <img src="docs/assets/fixitnow-desktop-preview.svg" alt="FixItNow desktop interface preview" width="100%" />
+</p>
 
-# FixItNow 3.0 — Home-services marketplace
+## ✦ Marketplace
 
-FixItNow is a customer-to-professional home-services marketplace built with React 18, Vite, FastAPI and PostgreSQL (SQLite is also supported for local development). The 3.0 implementation extends the 2.5.6 application without replacing its authentication, provider catalogue, map discovery, booking, quote, tracking, review or verification foundations.
+- **Discover professionals** by service, city, price, rating and distance.
+- **Compare profiles** with experience, reviews, rates, availability and map discovery.
+- **Book and manage services** with quotes, saved addresses, updates, invoices and private conversations.
+- **Manage professional work** with service profiles, schedules, quote responses, jobs and earnings.
+- **Support operations** with protected account controls, disputes, refunds, payout records and audit history.
 
-## Main capabilities
+<p align="center">
+  <img src="docs/assets/fixitnow-mobile-preview.svg" alt="FixItNow mobile interface preview" width="320" />
+</p>
 
-### Customer experience
-- Search and compare local service professionals by category, locality, rating, rate and distance.
-- Interactive Leaflet map with real provider-published coordinates, selected-area focus and map/list synchronization.
-- Photo-based repair quote requests and professional estimates.
-- Date and time selection using provider availability and server-side booking conflict checks.
-- Saved service addresses. The default address is offered in direct booking and quote request forms, with manual override.
-- Booking status, invoice, reviews, favourites and notifications.
-- Private booking conversations with the assigned professional (REST polling, text-only in this release).
-- Optional Razorpay checkout, disabled until server credentials and webhook secret are configured.
+## ⚙️ Technology
 
-### Professional experience
-- Provider profile, service category, price, radius and weekly working hours.
-- Quote opportunities and estimate submission.
-- Booking acceptance, rejection, completion and time-off management.
-- Booking-linked customer messaging.
-- Earnings summary, reviews and optional location sharing during an active job.
-- Verification submission and reviewer decision workflow.
+| Layer | Stack |
+|---|---|
+| Frontend | React 18, Vite, React Router, Leaflet |
+| Backend | Python 3.12, FastAPI, Pydantic |
+| Database | PostgreSQL 16; SQLite for local tests |
+| Delivery | Docker, Docker Compose, GitHub Actions |
 
-### Operations and platform
-- Separate token-protected, read-only operational dashboard with live database aggregates, recent bookings and audit events.
-- Manual verification reviewer console.
-- Runtime database schema initialization that adds missing 3.0 tables without dropping existing tables or records.
-- PWA app shell and static-asset caching. API and private user responses are not cached by the service worker.
-- Separate light and dark themes, responsive desktop/mobile navigation and accessible loading/error states.
+## 🚀 Run locally
 
-## New 3.0 workflows
+**Docker (recommended)**
 
-- Private messages are created from a confirmed or completed booking. Only the booking's customer and assigned professional can access the conversation.
-- Saved customer addresses are stored per account and protected by customer ownership checks.
-- Razorpay orders are created server-side. Checkout signatures are verified, while the final captured state is driven by a signed, idempotent gateway webhook. The application does not mark a payment paid merely because the browser redirects.
-- The operations dashboard is protected by a separate high-entropy `ADMIN_DASHBOARD_TOKEN`. It is read-only in this release.
+1. Copy `.env.example` to `.env`.
+2. Set a unique `JWT_SECRET` and database password.
+3. Start from the repository root:
 
-## Local development
+```bash
+docker compose up --build -d
+```
 
-Terminal 1 — backend:
+Open **http://localhost:8001**.
+
+**Run frontend and backend separately**
 
 ```powershell
+# Terminal 1 — backend
 cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
 uvicorn app.main:app --reload
-```
 
-Terminal 2 — frontend:
-
-```powershell
+# Terminal 2 — frontend
 cd frontend
 npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. Vite proxies `/api` to the backend at `http://localhost:8000`.
+Open **http://localhost:5173**.
 
-## Docker deployment
+## 🧪 Checks
 
-1. Copy `.env.example` to `.env` and replace the database password and JWT secret with independently generated secrets.
-2. Optionally configure the review/admin tokens and Razorpay sandbox credentials as described below.
-3. Start Docker Desktop, then run from the project root:
-
-```powershell
-docker compose config --quiet
-docker compose up --build -d
-docker compose ps
-```
-
-The default published application port is `8001`. Open `http://localhost:8001`.
-
-For updates, rebuild and recreate only the app service when the database schema is backward compatible:
-
-```powershell
-docker compose build app
-docker compose up -d --no-deps --force-recreate app
-```
-
-Preserve the existing `.env` and PostgreSQL volume. Never run `docker compose down -v` as an upgrade step.
-
-## Optional integrations
-
-### Professional verification review
-
-Set `ADMIN_REVIEW_TOKEN` to a random secret of at least 32 characters. Open `/internal/verification-review` and provide the token when prompted. Verification decisions are recorded in the admin audit log.
-
-### Operations dashboard
-
-Set a separate random secret in `ADMIN_DASHBOARD_TOKEN` (at least 32 characters). Open `/internal/admin` and enter it at runtime. The dashboard token is not written to local storage.
-
-### Razorpay sandbox
-
-Set all three server-only variables:
-
-```dotenv
-RAZORPAY_KEY_ID=rzp_test_...
-RAZORPAY_KEY_SECRET=...
-RAZORPAY_WEBHOOK_SECRET=...
-```
-
-Configure a Razorpay webhook to `https://YOUR_HOST/api/payments/razorpay/webhook` for `payment.authorized`, `payment.captured`, `payment.failed`, and `refund.processed`. Use sandbox credentials and test webhook delivery before enabling live payments. Payout transfers, refund initiation UI and financial reconciliation tooling are not included yet.
-
-## API and architecture
-
-- API docs: `/api/docs`
-- API reference: [docs/API.md](docs/API.md)
-- Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- Production checklist: [docs/PRODUCTION-CHECKLIST.md](docs/PRODUCTION-CHECKLIST.md)
-- 3.0 implementation status: [FIXITNOW-3.0-IMPLEMENTATION-STATUS.md](FIXITNOW-3.0-IMPLEMENTATION-STATUS.md)
-
-## Tests
-
-```powershell
-cd backend
-python -m pytest -q
-
-cd ..\frontend
+```bash
+cd backend && python -m pytest -q
+cd ../frontend
+npm install
 npm test
 npm run build
 ```
 
-The source test suite covers backend services and workflows plus dependency-free frontend source/behaviour checks. A passing unit suite does not replace real-browser end-to-end testing or a payment-gateway sandbox test.
+## 🧩 Demo data
 
-## Known release boundaries
+Set `SEED_DEMO=true` only in an isolated demo or staging environment. It creates sample professionals, customers, reviews and bookings; it does not clear existing records. Keep it disabled in production.
 
-This release adds booking conversations, saved addresses, an optional sandbox-first Razorpay flow, a read-only operations dashboard and PWA shell. It does not yet include WebSocket messaging, message attachments, admin CRUD for every marketplace entity, dispute/refund initiation, partner payout transfers, an AI repair assistant, membership/referral accounting, maintenance reminder scheduling or native Android packaging. Payment activation requires valid external Razorpay credentials. Production build, Docker build and live browser tests must be run in the deployment environment before production use.
+Online payments remain unavailable until the server-side Razorpay configuration is complete. Use test credentials only in a demo environment.
 
-## Security
+## 📚 References
 
-- `.env` and real credentials must never be committed or included in release archives.
-- Use a unique production `JWT_SECRET` of at least 32 random characters.
-- Use separate secrets for verification review and operations dashboard.
-- Do not enable live payments before webhook delivery/signature validation is confirmed.
-- Keep the PostgreSQL volume and take backups before schema upgrades.
+[API](docs/API.md) · [Architecture](docs/ARCHITECTURE.md) · [Production checklist](docs/PRODUCTION-CHECKLIST.md) · [Release notes](docs/RELEASE-NOTES-3.1.md)
+
+## 🔐 Security
+
+Never commit `.env`, database credentials, JWT secrets or payment secrets. Back up PostgreSQL before upgrades. Do not enable live payment credentials in a demo deployment.
