@@ -29,16 +29,18 @@ import RefundHistory from "./pages/RefundHistory.jsx";
 
 function MobileDock() {
   const { user } = useAuth();
+  const savedPath = user?.role === "customer" ? "/favourites" : user?.role === "provider" ? "/quotes" : "/login";
+  const profilePath = user ? (user.role === "provider" ? "/profile" : "/account") : "/login";
   return (
     <nav className="mobile-dock" aria-label="Quick navigation">
-      <NavLink to="/" end><Icon name="compass" size={19} /><span>Explore</span></NavLink>
-      <Link to="/#services"><Icon name="grid-2x2" size={19} /><span>Services</span></Link>
-      <NavLink to={user ? "/bookings" : "/login"}><Icon name="calendar-days" size={19} /><span>Bookings</span></NavLink>
-      <NavLink to={user ? "/messages" : "/login"}><Icon name="messages-square" size={19} /><span>Messages</span></NavLink>
-      <NavLink to={user?.role === "provider" ? "/profile" : user?.role === "customer" ? "/addresses" : "/register"}>
-        <Icon name={user?.role === "provider" ? "briefcase-business" : user?.role === "customer" ? "map-pin" : "user-round"} size={19} />
-        <span>{user?.role === "provider" ? "My service" : user?.role === "customer" ? "Addresses" : "Join"}</span>
+      <NavLink to="/" end aria-label="Home"><Icon name="house" size={19} /><span>Home</span></NavLink>
+      <Link to="/#services" aria-label="Browse services"><Icon name="grid-2x2" size={19} /><span>Services</span></Link>
+      <NavLink to={user ? "/bookings" : "/login"} className={({ isActive }) => user && isActive ? "active" : ""} aria-label="Bookings"><Icon name="calendar-days" size={19} /><span>Bookings</span></NavLink>
+      <NavLink to={savedPath} className={({ isActive }) => user && isActive ? "active" : ""} aria-label={user?.role === "provider" ? "Quotes" : "Favourites"}>
+        <Icon name={user?.role === "provider" ? "clipboard-list" : "heart"} size={19} />
+        <span>{user?.role === "provider" ? "Quotes" : "Saved"}</span>
       </NavLink>
+      <NavLink to={profilePath} className={({ isActive }) => user && isActive ? "active" : ""} aria-label="Profile"><Icon name="user-round" size={19} /><span>Profile</span></NavLink>
     </nav>
   );
 }

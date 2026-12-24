@@ -1,4 +1,4 @@
-# FixItNow 3.1 — Operational Completion
+# Operational capabilities and limitations
 
 ## Admin operations
 - Live marketplace KPIs and finance summaries from database records.
@@ -23,3 +23,11 @@
 
 ## Financial limitations
 The payout ledger records manually executed transfers; it does not initiate transfers. Actual automated payouts require provider linked-account onboarding and a supported transfer product. Refund gateway processing needs Razorpay credentials and webhook configuration.
+
+## Payment configuration
+
+- `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`: configure together for Razorpay API operations.
+- `RAZORPAY_WEBHOOK_SECRET`: required to authenticate payment and refund webhooks.
+- `PLATFORM_COMMISSION_BPS`: basis-point commission used for payout ledger calculations.
+
+Keep payment credentials and webhook secrets in environment variables. Do not commit secrets or use production credentials in automated tests.

@@ -5,7 +5,7 @@ import { useAuth } from "../context/auth.jsx";
 import { useTheme } from "../hooks/hooks.js";
 import { api } from "../lib/api.js";
 import { timeAgo } from "../lib/format.js";
-import { hasAreaName, headerAreaLabel, reverseGeocodeArea } from "../lib/location.js";
+import { hasAreaName, headerAreaLabel, headerAreaParts, reverseGeocodeArea } from "../lib/location.js";
 import Icon from "./Icon.jsx";
 import LocationPicker from "./LocationPicker.jsx";
 
@@ -67,6 +67,7 @@ function Bell() {
   );
 }
 
+
 export default function Navbar() {
   const { user, logout } = useAuth();
   const { theme, toggle } = useTheme();
@@ -124,6 +125,7 @@ export default function Navbar() {
   }
 
   const locationLabel = headerAreaLabel(selectedLocation);
+  const locationParts = headerAreaParts(selectedLocation);
 
   return (
     <>
@@ -136,7 +138,10 @@ export default function Navbar() {
           </Link>
           <button type="button" className="nav-location" onClick={() => setLocationOpen(true)} aria-label={`Change location: ${locationLabel}`} aria-haspopup="dialog">
             <Icon name="map-pin" size={16}/>
-            <strong aria-live="polite">{locationLabel}</strong>
+            <span className="nav-location-label" aria-live="polite">
+              <strong>{locationParts.primary}</strong>
+              {locationParts.secondary && <small>{locationParts.secondary}</small>}
+            </span>
             <Icon name="chevron-down" size={14}/>
           </button>
         </div>

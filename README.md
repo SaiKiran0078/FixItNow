@@ -1,13 +1,14 @@
 <div align="center">
-  <img src="frontend/public/app-icon.svg" alt="FixItNow logo" width="84" height="84" />
+  <img src="frontend/public/app-icon.svg" alt="FixItNow logo" width="88" height="88" />
   <h1>FixItNow</h1>
-  <p><strong>Find. Compare. Book.</strong><br />A home-services marketplace connecting customers with local professionals.</p>
+  <p><strong>Find. Compare. Book.</strong></p>
+  <p>A full-stack home-services marketplace connecting customers with local professionals.</p>
   <p>
-    <img alt="Release 3.1" src="https://img.shields.io/badge/release-3.1-6558e8?style=for-the-badge" />
-    <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" />
-    <img alt="React 18" src="https://img.shields.io/badge/React-18-149ECA?style=for-the-badge&logo=react&logoColor=white" />
-    <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-API-009688?style=for-the-badge&logo=fastapi&logoColor=white" />
-    <img alt="PostgreSQL 16" src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" />
+    <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" />
+    <img alt="React" src="https://img.shields.io/badge/React-149ECA?style=for-the-badge&logo=react&logoColor=white" />
+    <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" />
+    <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" />
+    <img alt="Docker" src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" />
   </p>
 </div>
 
@@ -15,79 +16,138 @@
   <img src="docs/assets/fixitnow-desktop-preview.svg" alt="FixItNow desktop interface preview" width="100%" />
 </p>
 
-## ✦ Marketplace
+## About
 
-- **Discover professionals** by service, city, price, rating and distance.
-- **Compare profiles** with experience, reviews, rates, availability and map discovery.
-- **Book and manage services** with quotes, saved addresses, updates, invoices and private conversations.
-- **Manage professional work** with service profiles, schedules, quote responses, jobs and earnings.
-- **Support operations** with protected account controls, disputes, refunds, payout records and audit history.
+FixItNow is a home-services marketplace built to make discovering, comparing and booking local service professionals easier.
+
+The project brings customer booking workflows, professional workspaces and administrative operations together in a responsive web application.
+
+## Core capabilities
+
+- **Service discovery:** Browse service categories and discover professionals.
+- **Professional profiles:** View service details, experience, pricing and availability information.
+- **Booking workflows:** Create and manage service bookings.
+- **Customer workspace:** Access bookings, saved addresses, conversations and support workflows.
+- **Professional workspace:** Manage services, schedules, booking requests and earnings records.
+- **Marketplace operations:** Administrative tools for users, bookings, disputes, refunds and payout records.
+- **Location experience:** Search for service areas and explore location-based discovery.
+- **Installable experience:** Progressive Web App support for compatible browsers.
 
 <p align="center">
   <img src="docs/assets/fixitnow-mobile-preview.svg" alt="FixItNow mobile interface preview" width="320" />
 </p>
 
-## ⚙️ Technology
+## Technology
 
-| Layer | Stack |
+| Layer | Technologies |
 |---|---|
-| Frontend | React 18, Vite, React Router, Leaflet |
-| Backend | Python 3.12, FastAPI, Pydantic |
-| Database | PostgreSQL 16; SQLite for local tests |
-| Delivery | Docker, Docker Compose, GitHub Actions |
+| Frontend | React, Vite, React Router |
+| Maps | Leaflet, React Leaflet |
+| Backend | Python, FastAPI, Pydantic |
+| Database | PostgreSQL |
+| Testing | Pytest, Node.js test runner, Playwright |
+| Infrastructure | Docker, Docker Compose |
+| Automation | GitHub Actions |
 
-## 🚀 Run locally
+## Run locally
 
-**Docker (recommended)**
+### Requirements
 
-1. Copy `.env.example` to `.env`.
-2. Set a unique `JWT_SECRET` and database password.
-3. Start from the repository root:
+- Docker Desktop with Docker Compose
+- Or Python 3.12+ and Node.js 20.19+
+
+### Docker setup
+
+1. Clone the repository.
+2. Copy `.env.example` to `.env`.
+3. Configure the database password and a strong, unique `JWT_SECRET`.
+4. Start the application from the repository root:
 
 ```bash
 docker compose up --build -d
 ```
 
-Open **http://localhost:8001**.
+Open the application:
 
-**Run frontend and backend separately**
+- Frontend: http://localhost:8001
+- API health: http://localhost:8001/api/health
+- API documentation: http://localhost:8001/docs
+
+### Run services separately
+
+Backend (PowerShell):
 
 ```powershell
-# Terminal 1 — backend
 cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
 uvicorn app.main:app --reload
+```
 
-# Terminal 2 — frontend
+Frontend (a separate terminal):
+
+```powershell
 cd frontend
 npm install
 npm run dev
 ```
 
-Open **http://localhost:5173**.
+The Vite development server is available at http://localhost:5173.
 
-## 🧪 Checks
+## Testing
 
-```bash
-cd backend && python -m pytest -q
-cd ../frontend
-npm install
+Backend:
+
+```powershell
+cd backend
+python -m pytest
+```
+
+Frontend:
+
+```powershell
+cd frontend
 npm test
 npm run build
 ```
 
-## 🧩 Demo data
+Browser tests:
 
-Set `SEED_DEMO=true` only in an isolated demo or staging environment. It creates sample professionals, customers, reviews and bookings; it does not clear existing records. Keep it disabled in production.
+```powershell
+cd frontend
+npx playwright install chromium
+npm run test:e2e
+```
 
-Online payments remain unavailable until the server-side Razorpay configuration is complete. Use test credentials only in a demo environment.
+See the browser testing guide for optional authenticated test configuration.
 
-## 📚 References
+## Demo environment
 
-[API](docs/API.md) · [Architecture](docs/ARCHITECTURE.md) · [Production checklist](docs/PRODUCTION-CHECKLIST.md) · [Release notes](docs/RELEASE-NOTES-3.1.md)
+Demo data can be enabled with `SEED_DEMO=true` in an isolated development or staging environment.
 
-## 🔐 Security
+Keep demo seeding disabled in production. Use dedicated test accounts and never use production credentials for automated tests.
 
-Never commit `.env`, database credentials, JWT secrets or payment secrets. Back up PostgreSQL before upgrades. Do not enable live payment credentials in a demo deployment.
+Payment processing requires the appropriate server-side Razorpay configuration and webhook setup. The payout ledger records payout operations; it does not independently execute bank transfers.
+
+## Documentation
+
+- [API reference](docs/API.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Browser testing](docs/BROWSER-E2E.md)
+- [Operations and financial limitations](docs/OPERATIONS.md)
+- [Production checklist](docs/PRODUCTION-CHECKLIST.md)
+
+## Security
+
+- Never commit `.env` files, passwords, tokens or payment secrets.
+- Use strong secrets and restrict administrative access.
+- Keep demo configuration isolated from production.
+- Back up PostgreSQL data before infrastructure or schema changes.
+- Use test payment credentials in non-production environments.
+
+---
+
+<p align="center">
+  Built as a full-stack portfolio project.
+</p>

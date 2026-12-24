@@ -1,12 +1,14 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("FixItNow 3.1 browser smoke and responsive workflows", () => {
+test.describe("FixItNow browser smoke and responsive workflows", () => {
   test("homepage loads real marketplace shell without uncaught page errors", async ({ page }) => {
     const pageErrors = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
     await page.goto("/");
     await expect(page.getByRole("heading", { name: /good help makes home feel better/i })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+    const menu = page.getByRole("button", { name: "Menu" });
+  if (await menu.isVisible()) await menu.click();
+  await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
     await expect(page.getByRole("group", { name: "Service categories" })).toBeVisible();
     expect(pageErrors).toEqual([]);
   });

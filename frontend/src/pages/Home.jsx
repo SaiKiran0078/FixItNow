@@ -4,6 +4,7 @@ import { useAuth } from "../context/auth.jsx";
 import MapView, { validMapPoint } from "../components/MapView.jsx";
 import ProviderCard from "../components/ProviderCard.jsx";
 import Icon from "../components/Icon.jsx";
+import DownloadApp from "../components/DownloadApp.jsx";
 import { ProviderCardSkeleton } from "../components/Skeleton.jsx";
 import { ErrorState } from "../components/States.jsx";
 import { useDebounce, useGet, useTitle } from "../hooks/hooks.js";
@@ -234,12 +235,23 @@ export default function Home() {
           <div className="spotlight-topline"><span className="spotlight-pulse" /> YOUR HOME SERVICE DESK</div>
           <div className="spotlight-rule" />
           <p className="spotlight-title">One place for<br />work around<br /><em>your home.</em></p>
-          <p className="spotlight-copy">Discover professionals, review their details and manage each booking in one simple place.</p>
-          <div className="spotlight-stats">
-            <div><strong>{cats.loading ? "—" : categories.length}</strong><span>service categories</span></div>
-            <div><strong>{first ? "—" : total}</strong><span>matching pros</span></div>
+          <p className="spotlight-copy">Discover local professionals, compare the details that matter and keep every booking organised in one simple place.</p>
+          <div className="spotlight-benefits" aria-label="What you can do with FixItNow">
+            <span><Icon name="search" size={15} /> Discover local pros</span>
+            <span><Icon name="calendar-check" size={15} /> Book with confidence</span>
+            <span><Icon name="clipboard-list" size={15} /> Keep track of every job</span>
           </div>
         </aside>
+      </section>
+
+      <section className="discovery-section" id="services">
+        <div className="section-heading"><div><p className="eyebrow">EXPLORE HOME SERVICES</p><h2>What can we help with?</h2><p className="muted">Choose a service to see professionals who can help.</p></div><span className="section-aside">{categories.length || "—"} service categories</span></div>
+        <div className="service-grid" role="group" aria-label="Service categories">
+          <button className={`service-tile ${category === "" ? "selected" : ""}`} aria-pressed={category === ""} onClick={() => { setParam("category", ""); document.getElementById("professionals")?.scrollIntoView({ behavior: "smooth" }); }}><span className="service-icon all-icon">✦</span><b>All services</b><small>Explore everything</small></button>
+          {cats.loading && !categories.length && [0, 1, 2, 3].map((index) => <div key={index} className="skeleton service-skeleton" aria-hidden="true" />)}
+          {(showAllServices ? categories : categories.slice(0, 8)).map((item, index) => <button key={item.slug} className={`service-tile tone-${index % 6} ${category === item.slug ? "selected" : ""}`} aria-pressed={category === item.slug} onClick={() => { setParam("category", item.slug); document.getElementById("professionals")?.scrollIntoView({ behavior: "smooth" }); }}><span className="service-icon">{item.icon || "✦"}</span><b>{item.name}</b><small>View professionals <Icon name="arrow-up-right" size={12}/></small></button>)}
+        </div>
+        {categories.length > 8 && <div className="service-expand-row"><span>{categories.length} services to explore</span><button type="button" className="btn btn-outline btn-sm" onClick={() => setShowAllServices((value) => !value)}>{showAllServices ? "Show fewer" : `View all services`} <Icon name={showAllServices ? "chevron-up" : "arrow-right"} size={14}/></button></div>}
       </section>
 
       <section className="marketplace-section" id="professionals" aria-labelledby="professionals-heading">
@@ -303,26 +315,21 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="discovery-section" id="services">
-        <div className="section-heading"><div><p className="eyebrow">START WITH A SERVICE</p><h2>What can we help with?</h2><p className="muted">Choose a service to see professionals who can help.</p></div><span className="section-aside">{categories.length || "—"} service categories</span></div>
-        <div className="service-grid" role="group" aria-label="Service categories">
-          <button className={`service-tile ${category === "" ? "selected" : ""}`} aria-pressed={category === ""} onClick={() => setParam("category", "")}><span className="service-icon all-icon">✦</span><b>All services</b><small>Explore everything</small></button>
-          {cats.loading && !categories.length && [0, 1, 2, 3].map((index) => <div key={index} className="skeleton service-skeleton" aria-hidden="true" />)}
-          {(showAllServices ? categories : categories.slice(0, 8)).map((item, index) => <button key={item.slug} className={`service-tile tone-${index % 6} ${category === item.slug ? "selected" : ""}`} aria-pressed={category === item.slug} onClick={() => setParam("category", item.slug)}><span className="service-icon">{item.icon}</span><b>{item.name}</b><small>View professionals <Icon name="arrow-up-right" size={12} /></small></button>)}
-        </div>
-        {categories.length > 8 && <div className="service-expand-row"><span>{categories.length} service types available for customers and local professionals</span><button type="button" className="btn btn-outline btn-sm" onClick={() => setShowAllServices((value) => !value)}>{showAllServices ? "Show fewer services" : `Explore all ${categories.length} services`} <Icon name={showAllServices ? "chevron-up" : "arrow-right"} size={14}/></button></div>}
-      </section>
-
       <section className="market-benefits" aria-label="How FixItNow helps">
         {BENEFITS.map(([icon, title, description]) => <article className="benefit-item" key={title}><span className="benefit-icon"><Icon name={icon} size={21} /></span><div><h3>{title}</h3><p>{description}</p></div></article>)}
       </section>
 
       <section className="how market-how" id="how-it-works">
-        <div className="section-heading"><div><p className="eyebrow">A CLEARER WAY TO BOOK</p><h2>From search to sorted</h2><p className="muted">A straightforward journey, with the important details in view.</p></div></div>
-        <div className="how-grid">{[["Find", "Search by service and location, then compare professionals."], ["Choose a time", "Review working hours and select an available booking slot."], ["Get it done", "Follow booking updates and coordinate after confirmation."], ["Review", "Share feedback after completion to help other customers decide."]].map(([title, description], index) => <article key={title} className="card how-step"><div className="num">{index + 1}</div><h3>{title}</h3><p className="muted">{description}</p></article>)}</div>
+        <div className="section-heading how-heading"><div><p className="eyebrow">A CLEARER WAY TO BOOK</p><h2>From search to sorted<span className="heading-period">.</span></h2><p className="muted">A simpler way to find the right help, book with confidence and stay informed.</p></div><span className="how-heading-note">YOUR BOOKING, MADE SIMPLE</span></div>
+        <div className="how-grid">{[["Find the right help", "Search by service and location. Explore professionals who match your needs.", "search"], ["Pick your time", "Review availability and choose an appointment that works for you.", "calendar-check"], ["Stay in the loop", "Follow booking updates and coordinate with your professional.", "message-circle"], ["Share your experience", "Leave feedback once the service is complete.", "star"]].map(([title, description, icon], index) => <article key={title} className="card how-step"><div className="how-step-top"><span className="how-step-number">0{index + 1}</span><span className="how-step-line" /><span className="how-step-icon"><Icon name={icon} size={17} /></span></div><h3>{title}</h3><p className="muted">{description}</p></article>)}</div>
       </section>
       {!user && <section className="provider-invite"><div className="invite-mark"><Icon name="briefcase-business" size={25} /></div><div className="grow"><p className="eyebrow">FOR LOCAL PROFESSIONALS</p><h2>Grow your service business with FixItNow</h2><p className="muted">Create a provider profile, set your service rates and working hours, and manage booking requests in one place.</p></div><Link to="/register" className="btn btn-accent btn-lg">List your services <Icon name="arrow-right" size={17} /></Link></section>}
 
+      <DownloadApp />
+      <section className="home-closing-quote container-inner" aria-label="About FixItNow">
+        <strong>FixItNow</strong> · trusted help for your home
+        <p>Compare local professionals. Book with confidence.</p>
+      </section>
     </>
   );
 }
