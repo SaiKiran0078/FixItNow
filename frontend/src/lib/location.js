@@ -1,3 +1,12 @@
+const INDIAN_STATES_AND_UTS = new Set([
+  "andhra pradesh", "arunachal pradesh", "assam", "bihar", "chhattisgarh", "goa", "gujarat", "haryana",
+  "himachal pradesh", "jharkhand", "karnataka", "kerala", "madhya pradesh", "maharashtra", "manipur",
+  "meghalaya", "mizoram", "nagaland", "odisha", "punjab", "rajasthan", "sikkim", "tamil nadu",
+  "telangana", "tripura", "uttar pradesh", "uttarakhand", "west bengal", "andaman and nicobar islands",
+  "chandigarh", "dadra and nagar haveli and daman and diu", "delhi", "jammu and kashmir", "ladakh",
+  "lakshadweep", "puducherry",
+]);
+
 const PLACEHOLDER_LABELS = new Set([
   "current device location", "pinned map location", "pinned location",
   "finding nearby area…", "finding nearby area...", "area name unavailable",
@@ -12,7 +21,8 @@ export function areaLabelFromAddress(address = {}, displayName = "") {
   const neighbourhood = address.neighbourhood || address.suburb || address.quarter || address.residential || address.hamlet;
   const city = address.city || address.town || address.village || address.municipality || address.city_district || address.county;
   const primary = clean(neighbourhood || address.village || address.town || address.city_district || address.municipality || address.city || address.county);
-  const secondary = clean(city && !same(primary, city) ? city : address.state_district || address.state);
+  // Show the city as the fallback when no neighbourhood is available; state names add clutter to the header.
+  const secondary = clean(neighbourhood && city && !same(primary, city) ? city : "");
   const parts = [primary, secondary].filter(Boolean);
   if (parts.length) return parts.slice(0, 2).join(", ");
 
@@ -26,10 +36,18 @@ export function hasAreaName(label) {
   return Boolean(value && !PLACEHOLDER_LABELS.has(value.toLocaleLowerCase()));
 }
 
+export function headerAreaParts(location) {
+  if (!location || !Number.isFinite(location.lat) || !Number.isFinite(location.lng)) return { primary: "Choose area", secondary: "" };
+  if (!hasAreaName(location.label)) return { primary: "Area unavailable", secondary: "" };
+  const [primary, rawSecondary = ""] = clean(location.label).split(",").map(clean).filter(Boolean).slice(0, 2);
+  const secondary = INDIAN_STATES_AND_UTS.has(rawSecondary.toLocaleLowerCase()) ? "" : rawSecondary;
+  return { primary: primary || "Choose area", secondary };
+}
+
+/** Kept as a compact string helper for tests and non-visual consumers. */
 export function headerAreaLabel(location) {
-  if (!location || !Number.isFinite(location.lat) || !Number.isFinite(location.lng)) return "Choose area";
-  if (!hasAreaName(location.label)) return "Area name unavailable";
-  return clean(location.label).split(",").map(clean).filter(Boolean).slice(0, 2).join(", ");
+  const { primary, secondary } = headerAreaParts(location);
+  return [primary, secondary].filter(Boolean).join(", ");
 }
 
 /** Resolve a point to a human-readable neighbourhood/city using Nominatim. */
@@ -60,10 +78,11 @@ export function photonFeatureToPlace(feature) {
   const lat = Number(coordinates[1]);
   if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
 
-  const primary = clean(properties.locality || properties.suburb || properties.district || properties.name || properties.street || properties.postcode || properties.city);
-  const secondary = clean(properties.city || properties.county || properties.state_district || properties.state);
-  const label = [primary, secondary && !same(primary, secondary) ? secondary : ""]
-    .filter(Boolean).slice(0, 2).join(", ") || clean(properties.country) || "Selected area";
+  const locality = clean(properties.locality || properties.suburb || properties.district || properties.name || properties.street || properties.postcode);
+  const city = clean(properties.city || properties.county || properties.state_district);
+  const primary = locality || city || clean(properties.state);
+  const secondary = locality && city && !same(locality, city) ? city : "";
+  const label = [primary, secondary].filter(Boolean).slice(0, 2).join(", ") || clean(properties.country) || "Selected area";
   const detail = [properties.street && properties.street !== primary ? properties.street : "", properties.postcode, properties.state, properties.country]
     .map(clean).filter(Boolean).filter((value, index, values) => values.indexOf(value) === index).join(" · ");
   return { lat, lng, label, detail, source: "Photon / OpenStreetMap" };

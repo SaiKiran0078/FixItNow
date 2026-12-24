@@ -49,3 +49,13 @@ test("main professional map focuses the selected area instead of fitting distant
   assert.match(mapView, /map\.setView\(\[Number\(focus\.lat\), Number\(focus\.lng\)\], focusZoom/);
   assert.match(home, /focus=\{cityName === "me" && validMapPoint\(origin\) \? origin : cityFocus\}/);
 });
+
+
+test("location suggestions keep their width and readable rows on desktop and mobile", () => {
+  assert.match(css, /\.location-search-results\{[^}]*flex:0 0 auto/s);
+  assert.match(css, /\.location-search-results\{[^}]*width:100%/s);
+  assert.match(css, /\.location-search-results button\{[^}]*min-height:52px/s);
+  assert.match(css, /\.location-search-results button span\{[^}]*white-space:normal/s);
+  assert.match(css, /\.location-search-results button small\{[^}]*overflow-wrap:anywhere/s);
+  assert.match(css, /@media\(max-width:760px\)\{\s*\.location-search-results\{max-height:min\(300px,40dvh\)\}/);
+});

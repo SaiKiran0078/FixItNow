@@ -50,6 +50,11 @@ test("PWA caches only the app shell and static assets, never API/private respons
   assert.match(worker, /APP_SHELL/);
   assert.match(worker, /offline\.html/);
   assert.match(manifest, /"display": "standalone"/);
+  assert.match(manifest, /app-icon-192\.png/);
+  assert.match(manifest, /app-icon-512\.png/);
+  assert.match(worker, /app-icon-192\.png/);
+  assert.match(worker, /apple-touch-icon\.png/);
+  assert.match(readFileSync(new URL("../index.html", import.meta.url), "utf8"), /apple-touch-icon/);
 });
 
 test("new 3.0 routes have role protection where customer data is involved", () => {

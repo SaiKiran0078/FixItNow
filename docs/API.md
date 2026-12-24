@@ -124,7 +124,7 @@ GST is rounded half up on integers. `409` before completion.
 `POST /notifications/read` with `{ "ids": [1,2] }` or `{}` for all → `{ unread }`. Only your own rows are touched.
 Kinds: `booking_requested`, `booking_confirmed`, `booking_rejected`, `booking_completed`, `booking_cancelled`, `booking_expired`, `review_received`, `review_reply`. You are never notified of your own action.
 
-## 3.0 Marketplace workflows
+## Marketplace workflows
 
 `GET /meta` now also returns `paymentsEnabled`. It is `true` only when the server has a Razorpay key ID, key secret and webhook secret configured. The frontend hides the online-payment action when settlement confirmation cannot be enabled.
 
@@ -148,14 +148,14 @@ The default address is loaded into direct-booking and quote-request forms when a
 - `POST /payments/razorpay/verify` with `{ "orderId", "paymentId", "signature" }` — verifies the checkout signature and records an `authorized` state. It does not mark the payment captured.
 - `POST /payments/razorpay/webhook` — verifies `X-Razorpay-Signature`, handles gateway event IDs idempotently and updates authorized/captured/failed/refunded statuses. Configure the gateway webhook URL to `https://YOUR_HOST/api/payments/razorpay/webhook` and subscribe to `payment.authorized`, `payment.captured`, `payment.failed`, `refund.processed`, and `refund.failed`.
 
-Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` in the server environment. Payments remain unavailable until all three are configured. Test with Razorpay sandbox credentials before considering live payments. Refund initiation, webhook reconciliation and the internal provider payout ledger are described in the FixItNow 3.1 operational section below. Actual linked-account payouts are not enabled by this ledger.
+Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` in the server environment. Payments remain unavailable until all three are configured. Test with Razorpay sandbox credentials before considering live payments. Refund initiation, webhook reconciliation and the internal provider payout ledger are described in the operational section below. Actual linked-account payouts are not enabled by this ledger.
 
 ### Operations dashboard
 `GET /admin/dashboard` requires `X-Admin-Token: <ADMIN_DASHBOARD_TOKEN>`. It returns real aggregate counts, up to 50 recent bookings and the latest administrative audit events. This first operations view is read-only; user/category management, dispute resolution, refund actions and payout operations still require a later admin-operations milestone.
 
 Set `ADMIN_DASHBOARD_TOKEN` to an independently generated random secret of at least 32 characters. Do not place it in frontend source code or commit it. The dashboard asks for it at runtime and holds it in component memory only. The admin list endpoints accept `status` filters where relevant; `/admin/users` also accepts `q`, `role`, and `status`.
 
-## FixItNow 3.1 operational routes
+## Operational routes
 
 All `/admin/*` operations require the `X-Admin-Token` header to match the server-side `ADMIN_DASHBOARD_TOKEN`. Never place that token in public frontend build variables.
 

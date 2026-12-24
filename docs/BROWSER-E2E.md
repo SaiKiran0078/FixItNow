@@ -1,4 +1,4 @@
-# FixItNow 3.1 browser verification
+# FixItNow browser verification
 
 ## Local setup (Windows PowerShell)
 

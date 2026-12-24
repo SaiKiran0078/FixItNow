@@ -53,6 +53,10 @@ const PATHS = {
   "undo-2": "M9 14 4 9l5-5v3h6a6 6 0 0 1 0 12h-2v-2h2a4 4 0 0 0 0-8H9z",
   "messages-square": "M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 2v11h4v2l2.5-2H20V5z",
   "user-round": "M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z",
+  monitor: "M3 4h18v13H3zm2 2v9h14V6zm5 13h4v2h-4z",
+  laptop: "M5 4h14a2 2 0 0 1 2 2v10H3V6a2 2 0 0 1 2-2zm0 2v8h14V6zM2 18h20l-2 2H4z",
+  home: "m3 11 9-8 9 8-1.3 1.5L19 11.4V21h-5v-6h-4v6H5v-9.6l-.7.6z",
+  info: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z",
 };
 
 /** Decorative by default (aria-hidden). Pass `label` when the icon stands alone. */

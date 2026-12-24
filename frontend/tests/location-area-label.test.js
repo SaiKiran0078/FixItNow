@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { areaLabelFromAddress, hasAreaName, headerAreaLabel, photonFeatureToPlace } from "../src/lib/location.js";
+import { areaLabelFromAddress, hasAreaName, headerAreaLabel, headerAreaParts, photonFeatureToPlace } from "../src/lib/location.js";
 
 test("area label prefers neighbourhood and city instead of generic device text", () => {
   assert.equal(areaLabelFromAddress({ neighbourhood: "Madhapur", city: "Hyderabad", state: "Telangana" }), "Madhapur, Hyderabad");
 });
 
-test("area label falls back to city and state when neighbourhood is unavailable", () => {
-  assert.equal(areaLabelFromAddress({ city: "Hyderabad", state: "Telangana" }), "Hyderabad, Telangana");
+test("area label falls back to city alone when neighbourhood is unavailable", () => {
+  assert.equal(areaLabelFromAddress({ city: "Hyderabad", state: "Telangana" }), "Hyderabad");
 });
 
 test("header rejects generic pin labels and keeps a useful compact label", () => {
@@ -34,4 +34,23 @@ test("Photon locality suggestions are converted to compact labels and valid coor
   assert.equal(place.lat, 17.4483);
   assert.equal(place.lng, 78.3915);
   assert.equal(photonFeatureToPlace({ geometry: { coordinates: [181, 20] }, properties: { name: "Bad" } }), null);
+});
+
+
+test("header exposes locality and city separately so the primary area is never ellipsized", () => {
+  assert.deepEqual(headerAreaParts({ lat: 17.4, lng: 78.4, label: "Habeeb Nagar, Hyderabad, Telangana, India" }), {
+    primary: "Habeeb Nagar", secondary: "Hyderabad",
+  });
+  assert.deepEqual(headerAreaParts({ lat: 17.4, lng: 78.4, label: "Hyderabad, Telangana" }), {
+    primary: "Hyderabad", secondary: "",
+  });
+});
+
+
+test("place labels keep the locality and city but omit state-only suffixes", () => {
+  const cityOnly = photonFeatureToPlace({
+    geometry: { type: "Point", coordinates: [78.4867, 17.385] },
+    properties: { city: "Hyderabad", state: "Telangana", country: "India" },
+  });
+  assert.equal(cityOnly.label, "Hyderabad");
 });
