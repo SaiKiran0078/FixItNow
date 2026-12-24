@@ -80,7 +80,7 @@ test("seeded professional can authenticate and open the earnings workspace", asy
   await signIn(page, providerEmail, providerPassword);
   await page.goto("/earnings");
   await expect(page.getByRole("heading", { name: "Earnings" })).toBeVisible();
-  await expect(page.getByText(/payout|earnings|completed jobs/i).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Professional payout ledger" })).toBeVisible();
 });
 
 test("configured administrator can open live operations tabs", async ({ page }) => {
