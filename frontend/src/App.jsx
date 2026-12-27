@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./context/auth.jsx";
 import Navbar from "./components/Navbar.jsx";
@@ -7,24 +7,28 @@ import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import Icon from "./components/Icon.jsx";
 import { PageSkeleton } from "./components/Skeleton.jsx";
 import Home from "./pages/Home.jsx";
-import Login from "./pages/Login.jsx";
-import Register from "./pages/Register.jsx";
-import ProviderPage from "./pages/ProviderPage.jsx";
-import Bookings from "./pages/Bookings.jsx";
-import ProviderProfile from "./pages/ProviderProfile.jsx";
-import Earnings from "./pages/Earnings.jsx";
-import Favourites from "./pages/Favourites.jsx";
-import Invoice from "./pages/Invoice.jsx";
-import Account from "./pages/Account.jsx";
 import NotFound from "./pages/NotFound.jsx";
-import Quotes from "./pages/Quotes.jsx";
-import Tracking from "./pages/Tracking.jsx";
-import VerificationReview from "./pages/VerificationReview.jsx";
-import Messages from "./pages/Messages.jsx";
-import Addresses from "./pages/Addresses.jsx";
-import AdminDashboard from "./pages/AdminDashboard.jsx";
-import Disputes from "./pages/Disputes.jsx";
-import RefundHistory from "./pages/RefundHistory.jsx";
+
+// Home ships in the first download; every other page loads when it is first opened.
+const Login = lazy(() => import("./pages/Login.jsx"));
+const Register = lazy(() => import("./pages/Register.jsx"));
+const ProviderPage = lazy(() => import("./pages/ProviderPage.jsx"));
+const Bookings = lazy(() => import("./pages/Bookings.jsx"));
+const ProviderProfile = lazy(() => import("./pages/ProviderProfile.jsx"));
+const Earnings = lazy(() => import("./pages/Earnings.jsx"));
+const Favourites = lazy(() => import("./pages/Favourites.jsx"));
+const Invoice = lazy(() => import("./pages/Invoice.jsx"));
+const Account = lazy(() => import("./pages/Account.jsx"));
+const Quotes = lazy(() => import("./pages/Quotes.jsx"));
+const Tracking = lazy(() => import("./pages/Tracking.jsx"));
+const VerificationReview = lazy(() => import("./pages/VerificationReview.jsx"));
+const Messages = lazy(() => import("./pages/Messages.jsx"));
+const Addresses = lazy(() => import("./pages/Addresses.jsx"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard.jsx"));
+const Disputes = lazy(() => import("./pages/Disputes.jsx"));
+const RefundHistory = lazy(() => import("./pages/RefundHistory.jsx"));
+const HowItWorks = lazy(() => import("./pages/HowItWorks.jsx"));
+const OfferService = lazy(() => import("./pages/OfferService.jsx"));
 
 
 function MobileDock() {
@@ -78,9 +82,12 @@ export default function App() {
       <ScrollToTop />
       <main id="main" className="container">
         <ErrorBoundary key={pathname}>
+          <Suspense fallback={<PageSkeleton />}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/providers/:id" element={<ProviderPage />} />
+            <Route path="/how-it-works" element={<HowItWorks />} />
+            <Route path="/offer-service" element={<OfferService />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/bookings" element={<Protected><Bookings /></Protected>} />
@@ -99,6 +106,7 @@ export default function App() {
             <Route path="/account" element={<Protected><Account /></Protected>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </ErrorBoundary>
       </main>
       <MobileDock />

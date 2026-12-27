@@ -6,7 +6,7 @@
 2. In `frontend`, install dependencies and Chromium:
 
 ```powershell
-npm install
+npm ci
 npx playwright install chromium
 ```
 

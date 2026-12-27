@@ -4,7 +4,7 @@ Thanks for helping improve FixItNow! Here is how to get a change merged.
 
 ## Getting started
 1. Fork the repo and clone your fork.
-2. Follow the **Local development** section of the [README](README.md).
+2. Follow the **Quick start** section of the [README](README.md#-quick-start).
 3. Create a branch: `git checkout -b feat/short-description`.
 
 ## Branch & commit style

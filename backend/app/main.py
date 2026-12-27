@@ -8,6 +8,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -48,11 +49,12 @@ def create_app(settings: Settings | None = None, db: Database | None = None, clo
                 seed_demo(conn, app.state.clock())
         yield
 
-    app = FastAPI(title="FixItNow API", version="3.1.0", lifespan=lifespan, docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json")
+    app = FastAPI(title="FixItNow API", lifespan=lifespan, docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json")
     app.state.settings, app.state.db = settings, db
     app.state.clock = clock or default_clock(settings.timezone)
     app.state.auth_limiter = RateLimiter(max=settings.rate_limit_max)
     app.include_router(router)
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
     if settings.cors_origins:
         app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins), allow_methods=["*"], allow_headers=["*"])
 
@@ -95,8 +97,14 @@ def create_app(settings: Settings | None = None, db: Database | None = None, clo
         response.headers.setdefault("Content-Security-Policy", CSP)
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("Permissions-Policy", "camera=(), microphone=()")
+        if request.url.scheme == "https":
+            response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
         if request.url.path.startswith("/api"):
             response.headers["Cache-Control"] = "no-store"
+        elif request.url.path.startswith("/assets/") and response.status_code == 200:
+            # Build output has a content hash in every file name, so it never changes in place.
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         return response
 
     @app.api_route("/api/{rest:path}", methods=["GET", "POST", "PUT", "DELETE", "PATCH"], include_in_schema=False)

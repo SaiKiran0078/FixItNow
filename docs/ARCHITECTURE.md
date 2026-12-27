@@ -54,13 +54,13 @@ erDiagram
 ## Frontend structure
 | Folder | Job |
 |---|---|
-| `src/lib` | `api.js` (fetch wrapper, 401 event, `ApiError`), `format.js` (money, dates, hours; unit-tested) |
+| `src/lib` | `api.js` (fetch wrapper, 401 event, `ApiError`), `format.js` (money, dates, hours), `listing.js` (List your service rules), `howItWorks.js` (instruction text) |
 | `src/context` | `auth`, `toast`, `meta` (server rules and business "today") |
 | `src/hooks` | `useGet` (abortable fetch with reload), `useAction` (double-click-safe), `useDebounce`, `useTheme`, `useTitle` |
 | `src/components` | Navbar (notification bell), ProviderCard, MapView (Leaflet), FavouriteButton, ConfirmDialog (focus trap), Stars, Skeleton, States, ErrorBoundary |
-| `src/pages` | Home, ProviderPage, Bookings, ProviderProfile, Earnings, Favourites, Invoice, Account, Login, Register, NotFound |
+| `src/pages` | Home, HowItWorks, OfferService, ProviderPage, Bookings, Quotes, Tracking, Messages, Addresses, Disputes, RefundHistory, ProviderProfile, Earnings, Favourites, Invoice, Account, Login, Register, AdminDashboard, VerificationReview, NotFound |
 
-Search filters live in the URL; every fetch in an effect is cancellable so late answers never overwrite newer ones; pages show skeletons, empty states and error states with retry; light/dark follow the OS until the person chooses; the invoice has print styles.
+Home is in the first download and other pages load on demand. `styles.css` holds the base styles and `theme.css` the visual layer on top. Search filters live in the URL; every fetch in an effect is cancellable so late answers never overwrite newer ones; pages show skeletons, empty states and error states with retry; light/dark follow the OS until the person chooses; the invoice has print styles.
 
 ## Scaling ideas
 - PostGIS (`ST_DWithin`) instead of the bounding box.

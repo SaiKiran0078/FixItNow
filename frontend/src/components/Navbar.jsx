@@ -152,8 +152,8 @@ export default function Navbar() {
         </div>
         <nav id="nav-links" className={`nav-links ${open ? "open" : ""}`} aria-label="Main">
           <NavLink to="/" end className={linkClass}>Find pros</NavLink>
-          <Link to="/#how-it-works" className="nav-link">How it works</Link>
-          {!user && <Link to="/register" className="nav-link">Become a pro</Link>}
+          <NavLink to="/how-it-works" className={linkClass}>How it works</NavLink>
+          {!user && <NavLink to="/offer-service" className={linkClass}>List your service</NavLink>}
           {user?.role === "customer" && <NavLink to="/favourites" className={linkClass}>Favourites</NavLink>}
           {user && <NavLink to="/quotes" className={linkClass}>Quotes</NavLink>}
           {user && <NavLink to="/messages" className={linkClass}>Messages</NavLink>}
