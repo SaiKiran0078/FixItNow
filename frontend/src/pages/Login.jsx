@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/auth.jsx";
 import { useAction, useTitle } from "../hooks/hooks.js";
 import { errorMessage } from "../lib/api.js";
+import PasswordInput from "../components/PasswordInput.jsx";
 
 export default function Login() {
   useTitle("Log in");
@@ -28,11 +29,11 @@ export default function Login() {
         <p className="muted">Log in to manage your bookings.</p>
         {from && <p className="alert info">Please log in to continue.</p>}
         <label>Email<input id="email" type="email" autoComplete="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
-        <label>Password<input id="password" type="password" autoComplete="current-password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></label>
+        <PasswordInput label="Password" id="password" autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
         {error && <p className="alert error" role="alert">{error}</p>}
         <button className="btn btn-lg btn-block" disabled={busy}>{busy ? "Logging in…" : "Log in"}</button>
         <p className="muted small center">New here? <Link to="/register">Create an account</Link></p>
-        <p className="muted tiny center">Demo: customer@demo.test or ravi@demo.test, password <code>password123</code></p>
+        {import.meta.env.DEV && <p className="muted tiny center">Demo: customer@demo.test or ravi@demo.test, password <code>password123</code></p>}
       </form>
     </div>
   );

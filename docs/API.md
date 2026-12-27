@@ -22,7 +22,7 @@ Protected endpoints need `Authorization: Bearer <token>`.
 | 429 | too many credential attempts |
 
 ## Meta
-`GET /meta` → `{ timezone, today, hour, maxAdvanceDays: 60, maxDurationHours: 8, gstPercent: 18, cancelCutoffHours: 2 }`. The client uses it so it never disagrees with the server about "today".
+`GET /meta` → `{ timezone, today, hour, maxAdvanceDays: 60, maxDurationHours: 8, gstPercent: 18, cancelCutoffHours: 2, paymentsEnabled: false }`. The client uses it so it never disagrees with the server about "today".
 `GET /health` → `{ "status": "ok" }`.
 
 ## Auth
@@ -38,7 +38,7 @@ Passwords are stored as salted scrypt hashes. Credential endpoints are rate limi
 `user` is `{ id, name, email, role, phone }`.
 
 ## Categories
-`GET /categories` → `{ categories: [{ id, slug, name, icon }] }` (plumber, electrician, cleaner, ac-technician, carpenter, painter, tutor, pest-control).
+`GET /categories` → `{ categories: [{ id, slug, name, icon }] }` (plumber, electrician, cleaner, ac-technician, carpenter, painter, tutor, pest-control, handyman, appliance-repair, washing-machine-repair, refrigerator-repair, water-purifier, locksmith, gardening, movers-packers, cctv-smart-home, solar-inverter).
 
 ## Providers
 ### `GET /providers`: public search (sign in to get `favourite` flags)
@@ -151,9 +151,7 @@ The default address is loaded into direct-booking and quote-request forms when a
 Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` in the server environment. Payments remain unavailable until all three are configured. Test with Razorpay sandbox credentials before considering live payments. Refund initiation, webhook reconciliation and the internal provider payout ledger are described in the operational section below. Actual linked-account payouts are not enabled by this ledger.
 
 ### Operations dashboard
-`GET /admin/dashboard` requires `X-Admin-Token: <ADMIN_DASHBOARD_TOKEN>`. It returns real aggregate counts, up to 50 recent bookings and the latest administrative audit events. This first operations view is read-only; user/category management, dispute resolution, refund actions and payout operations still require a later admin-operations milestone.
-
-Set `ADMIN_DASHBOARD_TOKEN` to an independently generated random secret of at least 32 characters. Do not place it in frontend source code or commit it. The dashboard asks for it at runtime and holds it in component memory only. The admin list endpoints accept `status` filters where relevant; `/admin/users` also accepts `q`, `role`, and `status`.
+`GET /admin/dashboard` requires `X-Admin-Token: <ADMIN_DASHBOARD_TOKEN>`. It returns aggregate counts, recent bookings and the latest audit events. Set the token to a random secret of at least 32 characters and never put it in frontend code or version control. The admin list endpoints accept `status` filters where relevant; `/admin/users` also accepts `q` and `role`.
 
 ## Operational routes
 
@@ -170,3 +168,17 @@ All `/admin/*` operations require the `X-Admin-Token` header to match the server
 - `GET /providers/me/payouts` — provider-only payout ledger and totals.
 
 Razorpay refunds require a captured payment, server credentials and webhook verification. The refund is not treated as finally processed until the gateway response/webhook confirms it. Actual provider payouts require a separate supported Razorpay Route linked-account onboarding and transfer integration. The current payout ledger does not move funds.
+
+## Quote requests
+- `GET /quote-requests`, `POST /quote-requests` (`categorySlug`, `title`, `description`, `address`, `city`, optional `lat`, `lng`, `photos`).
+- `GET /quote-requests/{request_id}`
+- `POST /quote-requests/{request_id}/quotes` — a professional sends an estimate.
+- `POST /quote-requests/{request_id}/quotes/{quote_id}/accept`
+- `POST /quote-requests/{request_id}/cancel`
+
+## Job tracking
+`GET /bookings/{booking_id}/tracking` and `PATCH /bookings/{booking_id}/tracking` read and update the visit progress and optional shared location.
+
+## Professional verification
+- `GET /providers/me/verification`, `POST /providers/me/verification` (`identityDocumentType`, `identityName`, optional `certificateTitle`, `certificateIssuer`, `experienceYears`, `portfolioUrl`).
+- `GET /admin/verifications/pending` and `PATCH /admin/verifications/{verification_id}` require the `X-Review-Token` header matching `ADMIN_REVIEW_TOKEN`.

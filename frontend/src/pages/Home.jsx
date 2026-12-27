@@ -9,6 +9,7 @@ import { ProviderCardSkeleton } from "../components/Skeleton.jsx";
 import { ErrorState } from "../components/States.jsx";
 import { useDebounce, useGet, useTitle } from "../hooks/hooks.js";
 import { CITIES, pluralize } from "../lib/format.js";
+import { BOOKING_JOURNEY, HOW_STEPS } from "../lib/howItWorks.js";
 
 const RATE_CAPS = [["", "Any price"], ["300", "Up to ₹300/hr"], ["500", "Up to ₹500/hr"], ["800", "Up to ₹800/hr"]];
 const SORTS = [["distance", "Nearest first"], ["rating", "Top rated"], ["price", "Lowest price"], ["price_desc", "Highest price"], ["experience", "Most experienced"], ["jobs", "Most jobs done"]];
@@ -60,6 +61,7 @@ export default function Home() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [showAllServices, setShowAllServices] = useState(false);
+  const [audience, setAudience] = useState("customer");
   const [mobileView, setMobileView] = useState("map");
   const [recentSearches, setRecentSearches] = useState(() => {
     try { return JSON.parse(localStorage.getItem("fixitnow_recent_searches") || "[]").slice(0, 4); }
@@ -232,15 +234,12 @@ export default function Home() {
           <div className="hero-quote-cta"><Link to={user ? "/quotes" : "/login"} className="btn btn-outline btn-sm"><Icon name="clipboard-list" size={15}/> Request a quote with photos</Link><span>Ideal for repairs that need an inspection or custom estimate.</span></div>
         </div>
         <aside className="hero-spotlight" aria-label="FixItNow booking benefits">
-          <div className="spotlight-topline"><span className="spotlight-pulse" /> YOUR HOME SERVICE DESK</div>
-          <div className="spotlight-rule" />
-          <p className="spotlight-title">One place for<br />work around<br /><em>your home.</em></p>
-          <p className="spotlight-copy">Discover local professionals, compare the details that matter and keep every booking organised in one simple place.</p>
-          <div className="spotlight-benefits" aria-label="What you can do with FixItNow">
-            <span><Icon name="search" size={15} /> Discover local pros</span>
-            <span><Icon name="calendar-check" size={15} /> Book with confidence</span>
-            <span><Icon name="clipboard-list" size={15} /> Keep track of every job</span>
-          </div>
+          <div className="spotlight-topline"><span className="spotlight-pulse" /> HOW A BOOKING MOVES</div>
+          <p className="spotlight-title">From request<br />to <em>sorted.</em></p>
+          <ol className="journey">
+            {BOOKING_JOURNEY.map(([title, text], index) => <li key={title} style={{ "--i": index }}><span className="journey-dot">{index + 1}</span><div><strong>{title}</strong><small>{text}</small></div></li>)}
+          </ol>
+          <Link className="journey-link" to="/how-it-works">See how it works <Icon name="arrow-right" size={14} /></Link>
         </aside>
       </section>
 
@@ -321,9 +320,16 @@ export default function Home() {
 
       <section className="how market-how" id="how-it-works">
         <div className="section-heading how-heading"><div><p className="eyebrow">A CLEARER WAY TO BOOK</p><h2>From search to sorted<span className="heading-period">.</span></h2><p className="muted">A simpler way to find the right help, book with confidence and stay informed.</p></div><span className="how-heading-note">YOUR BOOKING, MADE SIMPLE</span></div>
-        <div className="how-grid">{[["Find the right help", "Search by service and location. Explore professionals who match your needs.", "search"], ["Pick your time", "Review availability and choose an appointment that works for you.", "calendar-check"], ["Stay in the loop", "Follow booking updates and coordinate with your professional.", "message-circle"], ["Share your experience", "Leave feedback once the service is complete.", "star"]].map(([title, description, icon], index) => <article key={title} className="card how-step"><div className="how-step-top"><span className="how-step-number">0{index + 1}</span><span className="how-step-line" /><span className="how-step-icon"><Icon name={icon} size={17} /></span></div><h3>{title}</h3><p className="muted">{description}</p></article>)}</div>
+        <div className="audience-switch" role="group" aria-label="Show steps for">
+          {[["customer", "I need a service"], ["provider", "I offer a service"]].map(([value, label]) => <button key={value} type="button" aria-pressed={audience === value} onClick={() => setAudience(value)}>{label}</button>)}
+        </div>
+        <ol className="how-grid">{HOW_STEPS[audience].map(({ title, text, tip, icon }, index) => <li key={title} className="card how-step"><div className="how-step-top"><span className="how-step-number">0{index + 1}</span><span className="how-step-line" /><span className="how-step-icon"><Icon name={icon} size={17} /></span></div><h3>{title}</h3><p className="muted">{text}</p><p className="how-step-tip"><Icon name="check" size={13} />{tip}</p></li>)}</ol>
+        <div className="how-actions">
+          {audience === "customer" ? <a className="btn btn-accent" href="#services">Choose a service <Icon name="arrow-right" size={14} /></a> : <Link className="btn btn-accent" to="/offer-service">List your service <Icon name="arrow-right" size={14} /></Link>}
+          <Link className="btn btn-outline" to="/how-it-works">Read the full guide</Link>
+        </div>
       </section>
-      {!user && <section className="provider-invite"><div className="invite-mark"><Icon name="briefcase-business" size={25} /></div><div className="grow"><p className="eyebrow">FOR LOCAL PROFESSIONALS</p><h2>Grow your service business with FixItNow</h2><p className="muted">Create a provider profile, set your service rates and working hours, and manage booking requests in one place.</p></div><Link to="/register" className="btn btn-accent btn-lg">List your services <Icon name="arrow-right" size={17} /></Link></section>}
+      {user?.role !== "provider" && <section className="provider-invite"><div className="invite-mark"><Icon name="briefcase-business" size={25} /></div><div className="grow"><p className="eyebrow">FOR LOCAL PROFESSIONALS</p><h2>Grow your service business with FixItNow</h2><p className="muted">Create a provider profile, set your service rates and working hours, and manage booking requests in one place.</p></div><Link to="/offer-service" className="btn btn-accent btn-lg">List your service <Icon name="arrow-right" size={17} /></Link></section>}
 
       <DownloadApp />
       <section className="home-closing-quote container-inner" aria-label="About FixItNow">
